@@ -4,8 +4,6 @@ from .database import Base
 import enum
 from datetime import datetime
 
-
-
 class StatusApartamento(str, enum.Enum):
     disponivel = "disponivel"
     reservado = "reservado"
@@ -16,7 +14,6 @@ class StatusReserva(str, enum.Enum):
     ativa = "ativa"
     cancelada = "cancelada"
     confirmada = "confirmada"
-
 
 class Usuario(Base):
     __tablename__ = "usuarios"
@@ -41,7 +38,6 @@ class Cliente(Base):
     vendas = relationship("Venda", back_populates="cliente")
 
 
-
 class Apartamento(Base):
     __tablename__ = "apartamentos"
     
@@ -57,7 +53,6 @@ class Apartamento(Base):
     reservas = relationship("Reserva", back_populates="apartamento")
     vendas = relationship("Venda", back_populates="apartamento")
 
-
 class Reserva(Base):
     __tablename__ = "reservas"
     
@@ -66,7 +61,7 @@ class Reserva(Base):
     apartamento_id = Column(Integer, ForeignKey("apartamentos.id"), nullable=False)
     data_reserva = Column(DateTime, default=datetime.utcnow)
     status = Column(Enum(StatusReserva), default=StatusReserva.ativa)
-
+    
     cliente = relationship("Cliente", back_populates="reservas")
     apartamento = relationship("Apartamento", back_populates="reservas")
 
