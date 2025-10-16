@@ -4,7 +4,7 @@ Bem-vindo! Este projeto é uma API simples feita com FastAPI para gerenciar clie
 
 ## Rodando localmente (via Docker)
 
-Se você só quer subir a API rápido, o jeito mais fácil é usar Docker Compose — já tem tudo pronto no `docker-compose.yml`.
+usar Docker Compose — já tem tudo pronto no `docker-compose.yml`.
 
 1. (Opcional) crie um arquivo `.env` na raiz para sobrescrever variáveis. Exemplo mínimo:
 
@@ -127,16 +127,7 @@ Importante: troque o `SECRET_KEY` para algo seguro em produção.
 - Segurança: senha é armazenada como hash (bcrypt). Ainda assim, guarde o `SECRET_KEY` em um cofre/variável de ambiente segura.
 - Consistência: ações como reservar/vender atualizam o status do apartamento; cuidado com concorrência em ambientes com múltiplas instâncias (implementar locks/transações se necessário).
 
-## Quer que eu melhore algo mais?
 
-Posso:
-
-- Adicionar um `example.env`.
-- Criar um `Makefile` ou script PowerShell com comandos comuns.
-- Integrar Alembic para migrations.
-- Escrever testes básicos com pytest e TestClient.
-
-Diga qual desses você prefere e eu implemento. <!-- tarefa concluída -->
 # API Direcional — Gestão de Vendas
 
 Este repositório contém uma API construída com FastAPI para gerenciamento de clientes, apartamentos, reservas e vendas. O README abaixo explica como rodar o projeto localmente usando Docker, exemplos de requisições, estrutura das tabelas do banco de dados, como gerar/usar tokens JWT e decisões técnicas tomadas durante o desenvolvimento.
@@ -294,7 +285,6 @@ As tabelas são definidas em `app/models.py`. Resumo das colunas principais:
   - valor_venda: float
   - forma_pagamento: string
 
-As migrations não foram adicionadas; o projeto chama `Base.metadata.create_all(bind=engine)` no `app/main.py` para criar as tabelas automaticamente ao iniciar.
 
 ## Autenticação — JWT
 
@@ -321,12 +311,13 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 ## Considerações e decisões técnicas
 
-- Framework: FastAPI foi escolhido por sua produtividade e documentação automática (Swagger). Rota `docs` está ativa.
-- ORM: SQLAlchemy com sessão padrão e `declarative_base`. Não há um sistema de migrations (Alembic) configurado; a aplicação usa `Base.metadata.create_all` para criar tabelas automaticamente. Para produção, recomenda-se adicionar Alembic.
-- Autenticação: JWT com `python-jose` e `passlib` (bcrypt). Tokens contêm `sub` com username e expiram após `ACCESS_TOKEN_EXPIRE_MINUTES`.
-- Segurança: a chave `SECRET_KEY` padrão é fraca — altere para uma string forte em ambiente de produção e mantenha-a em variáveis de ambiente.
-- Validações: Pydantic é usado para validação de payloads e tipos. Campos como `cpf` têm tamanho fixo no schema (`min_length=11, max_length=11`).
-- Concorrência e consistência: operações que alteram status de apartamentos e reservas/vendas não usam locks explícitos; para concorrência real em produção considere transações com isolamento ou checagens adicionais para evitar condições de corrida.
+- Framework: Escolhi FastAPI por sua produtividade e documentação automática (Swagger). Mantive a rota `docs` ativa para facilitar o desenvolvimento.
+- ORM: Utilizei SQLAlchemy com sessão padrão e `declarative_base`. Não configurei um sistema de migrations (Alembic); a aplicação usa `Base.metadata.create_all` para criar tabelas automaticamente. Para produção, recomendo adicionar Alembic.
+- Autenticação: Implementei JWT com `python-jose` e `passlib` (bcrypt). Os tokens contêm `sub` com username e expiram após `ACCESS_TOKEN_EXPIRE_MINUTES`.
+- Segurança: Mantive a chave `SECRET_KEY` padrão como exemplo — é importante alterá-la para uma string forte em ambiente de produção e mantê-la em variáveis de ambiente.
+- Validações: Uso Pydantic para validação de payloads e tipos. Campos como `cpf` têm tamanho fixo no schema (`min_length=11, max_length=11`).
+- Concorrência e consistência: As operações que alteram status de apartamentos e reservas/vendas não usam locks explícitos; para concorrência real em produção recomendo considerar transações com isolamento ou checagens adicionais para evitar condições de corrida.
+- Utilizei Clean Architecture separando as responsabilidades para que cada arquivo seja focado na sua área e rota
 
 ## Observações finais
 
