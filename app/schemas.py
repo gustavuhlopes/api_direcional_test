@@ -11,7 +11,7 @@ class UsuarioBase(BaseModel):
 
 
 class UsuarioCreate(UsuarioBase):
-    password: str
+    password: str = Field(..., min_length=8, max_length=72)
 
 
 class Usuario(UsuarioBase):
